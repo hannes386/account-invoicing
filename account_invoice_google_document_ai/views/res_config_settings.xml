@@ -104,6 +104,19 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-12 col-lg-6 o_setting_box" id="ocr_google_recover_total_setting">
+                    <div class="o_setting_left_pane">
+                        <field name="ocr_google_recover_total"/>
+                    </div>
+                    <div class="o_setting_right_pane" id="ocr_google_recover_total_setting_right">
+                        <div class="o_form_label">
+                            Import adjustments
+                        </div>
+                        <div class="text-muted">
+                            Only show total invoice amount if the import of individual lines failed.
+                        </div>
+                    </div>
+                </div>
             </setting>
 
         </field>

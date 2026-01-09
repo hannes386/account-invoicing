@@ -219,7 +219,39 @@ class AccountMoveGoogleDocumentAi(models.AbstractModel):
             if message is not None:
                 messages.append(message)
         if messages:
-            invoice.message_post(body="<br/>".join(messages))
+            # If enabled: totals mismatch the sum of individual values only the total value will be added.
+            # Additional information is posted to the chatter
+            if invoice.company_id.ocr_google_recover_total:
+                recognized_lines = invoice_data.get("write", {}).get("invoice_line_ids", [])
+                # Build note text from recognized lines
+                note_parts = []
+                for cmd in recognized_lines:
+                    if isinstance(cmd, (list, tuple)) and len(cmd) >= 3 and isinstance(cmd[2], dict):
+                        line_vals = cmd[2]
+                        name = line_vals.get("name") or ""
+                        #quantity = line_vals.get("quantity")
+                        #price_unit = line_vals.get("price_unit")
+                        parts = []
+                        if name:
+                            parts.append(str(name))
+                      #  if quantity is not None:
+                      #      parts.append("Amount {}".format(quantity))
+                      #  if price_unit is not None:
+                      #      parts.append("Price {}".format(price_unit))
+                        if parts:
+                            note_parts.append(", ".join(parts))
+                note_text = ", ".join(note_parts) if note_parts else _("Consolidated total from OCR")
+                recover_line = (0, 0, {"name": note_text, "quantity": 1.0, "price_unit": invoice_data["control"].get("amount_untaxed", 0.0)})
+                # Clear existing lines and set the consolidated one
+                invoice.write({"invoice_line_ids": [(5, 0, 0), recover_line]})
+                
+                invoice.message_post(body="Because of the following errors, multi-lines were dropped and a single line with the invoice total was used.")
+                invoice.message_post(body=" ".join(messages))
+                invoice.message_post(body="Read lines: %s" % note_text)
+            # if disabled: add all recognized lines, even if faulty
+            else:
+                invoice.message_post(body=" ".join(messages))
+
 
     def _get_invoice_company(self, invoice_data):
         if invoice_data["company"]:

@@ -22,3 +22,5 @@ class ResCompany(models.Model):
         default="no_send",
         required=True,
     )
+    ocr_google_recover_total = fields.Boolean()
+
